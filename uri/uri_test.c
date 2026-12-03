@@ -264,6 +264,43 @@ void test13(void)
 	assert(uri == NULL);
 }
 
+void test14(void)
+{
+	struct sc_uri *uri;
+
+	// '@' and ':' outside of the authority must not affect it.
+	uri = sc_uri_create("http://example.com/user@host");
+	assert(uri != NULL);
+	assert(strcmp(uri->userinfo, "") == 0);
+	assert(strcmp(uri->host, "example.com") == 0);
+	assert(strcmp(uri->port, "") == 0);
+	assert(strcmp(uri->path, "/user@host") == 0);
+	sc_uri_destroy(uri);
+
+	uri = sc_uri_create("http://example.com?mail=a@b.com#x@y");
+	assert(uri != NULL);
+	assert(strcmp(uri->userinfo, "") == 0);
+	assert(strcmp(uri->host, "example.com") == 0);
+	assert(strcmp(uri->query, "mail=a@b.com") == 0);
+	assert(strcmp(uri->fragment, "x@y") == 0);
+	sc_uri_destroy(uri);
+
+	uri = sc_uri_create("http://example.com/a:80/b");
+	assert(uri != NULL);
+	assert(strcmp(uri->host, "example.com") == 0);
+	assert(strcmp(uri->port, "") == 0);
+	assert(strcmp(uri->path, "/a:80/b") == 0);
+	sc_uri_destroy(uri);
+
+	uri = sc_uri_create("http://u:p@h:80/p@q:1");
+	assert(uri != NULL);
+	assert(strcmp(uri->userinfo, "u:p") == 0);
+	assert(strcmp(uri->host, "h") == 0);
+	assert(strcmp(uri->port, "80") == 0);
+	assert(strcmp(uri->path, "/p@q:1") == 0);
+	sc_uri_destroy(uri);
+}
+
 #ifdef SC_HAVE_WRAP
 
 bool fail_malloc = false;
@@ -385,6 +422,7 @@ int main(void)
 	test11();
 	test12();
 	test13();
+	test14();
 	fail_test();
 	return 0;
 }
