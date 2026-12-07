@@ -70,7 +70,13 @@ struct sc_uri *sc_uri_create(const char *str)
 		authority_len = 2;
 		pos += authority_len;
 
-		ptr = strchr(pos, '@');
+		// '@' only delimits userinfo inside the authority component,
+		// which ends at the first '/', '?' or '#'.
+		ptr = pos + strcspn(pos, "/?#");
+		while (ptr > pos && *(ptr - 1) != '@') {
+			ptr--;
+		}
+		ptr = ptr > pos ? ptr - 1 : NULL;
 		if (ptr != NULL) {
 			userinfo = pos;
 			userinfo_len = ptr - pos + strlen("@");
@@ -86,7 +92,7 @@ struct sc_uri *sc_uri_create(const char *str)
 			return NULL;
 		}
 
-		ptr = strchr(pos, ':');
+		ptr = *pos == ':' ? pos : NULL;
 		if (ptr != NULL) {
 			if (*(ptr + 1) == '\0') {
 				return NULL;
