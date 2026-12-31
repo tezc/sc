@@ -612,6 +612,30 @@ void example(void)
 	file_example();
 }
 
+static int count_item(void *arg, int line, const char *section,
+		      const char *key, const char *value)
+{
+	(void) line;
+	(void) section;
+
+	assert(strcmp(key, "key") == 0);
+	assert(strcmp(value, "value") == 0);
+	(*(int *) arg)++;
+
+	return 0;
+}
+
+void test_tab_comment(void)
+{
+	int count = 0;
+	const char *ini = "\t; comment\n"
+			  "key = value\t# comment\n"
+			  "\t# comment\n";
+
+	assert(sc_ini_parse_string(&count, count_item, ini) == 0);
+	assert(count == 1);
+}
+
 #ifdef SC_HAVE_WRAP
 
 int fail_ferror = 0;
@@ -680,6 +704,7 @@ int main(void)
 	test14();
 	test15();
 	test16();
+	test_tab_comment();
 	test_fail();
 
 	return 0;
