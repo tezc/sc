@@ -61,16 +61,10 @@ static char *trim_space(char *str)
 
 static char *trim_comment(char *str)
 {
-	char *s = str;
-
-	if (*s == '\0' || *s == ';' || *s == '#') {
-		*s = '\0';
-		return str;
-	}
-
-	while (*s && (s = strchr(s, ' ')) != NULL) {
-		s++;
-		if (*s == ';' || *s == '#') {
+	// A comment starts the line or follows a space or a tab.
+	for (char *s = str; *s != '\0'; s++) {
+		if ((*s == ';' || *s == '#') &&
+		    (s == str || isspace((unsigned char) s[-1]))) {
 			*s = '\0';
 			break;
 		}
