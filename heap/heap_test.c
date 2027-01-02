@@ -222,6 +222,25 @@ void fail_test(void)
 
 	sc_heap_term(&heap);
 
+	// A failed add must leave the heap as it was
+	assert(sc_heap_init(&heap, 4) == true);
+	for (int64_t i = 0; i < 3; i++) {
+		assert(sc_heap_add(&heap, 10 - i, NULL) == true);
+	}
+
+	fail_realloc = true;
+	assert(sc_heap_add(&heap, 1, NULL) == false);
+	assert(sc_heap_add(&heap, 1, NULL) == false);
+	fail_realloc = false;
+
+	assert(sc_heap_size(&heap) == 3);
+	for (int64_t i = 0; i < 3; i++) {
+		assert(sc_heap_pop(&heap)->key == 8 + i);
+	}
+	assert(sc_heap_pop(&heap) == NULL);
+
+	sc_heap_term(&heap);
+
 	assert(sc_heap_init(&heap, 0) == true);
 
 	fail_realloc = true;
