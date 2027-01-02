@@ -744,7 +744,8 @@ void sc_buf_put_fmt(struct sc_buf *b, const char *fmt, ...)
 	wr = (uint64_t) rc;
 
 	if (wr >= quota) {
-		if (!sc_buf_reserve(b, wr + len_bytes)) {
+		// Length prefix + string + '\0'
+		if (!sc_buf_reserve(b, len_bytes + wr + 1)) {
 			return;
 		}
 
