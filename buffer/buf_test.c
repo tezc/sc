@@ -228,6 +228,26 @@ void test1(void)
 	sc_buf_term(&buf);
 	sc_buf_term(&buf2);
 
+	// 8 bytes of length prefix + "testtest" leaves no space for '\0'
+	sc_buf_init(&buf, 16);
+	sc_buf_put_fmt(&buf, "%s", "testtest");
+	assert(sc_buf_valid(&buf));
+	assert(sc_buf_size(&buf) == sc_buf_str_len("testtest"));
+	assert(strcmp(sc_buf_get_str(&buf), "testtest") == 0);
+	sc_buf_term(&buf);
+
+	buf = sc_buf_wrap(text, 16, SC_BUF_REF);
+	sc_buf_put_fmt(&buf, "%s", "testtest");
+	assert(sc_buf_valid(&buf) == false);
+	assert(sc_buf_size(&buf) == 0);
+	sc_buf_term(&buf);
+
+	buf = sc_buf_wrap(text, 17, SC_BUF_REF);
+	sc_buf_put_fmt(&buf, "%s", "testtest");
+	assert(sc_buf_valid(&buf));
+	assert(strcmp(sc_buf_get_str(&buf), "testtest") == 0);
+	sc_buf_term(&buf);
+
 	sc_buf_init(&buf, 1);
 	for (int i = 0; i < 1000; i++) {
 		sc_buf_put_fmt(&buf, "testtesttesttesttesttesttesttest%d", i);
